@@ -50,10 +50,24 @@
     sandboxed. Then stopped the website cleanly.
   - So the complete loop (target + agent) now runs inside the isolated VM. 🎉
 
+- **Prepared the AI fine-tuning notebook for Kaggle.** The training itself can't run
+  on my PC (GPU too small), so Claude built a ready-to-run Kaggle notebook,
+  `model/train_sft.ipynb`, plus a beginner guide `docs/kaggle_training_guide.md`.
+  What the notebook does, in order: install Unsloth → load Foundation-Sec-8B-Instruct
+  in 4-bit → add a small LoRA adapter → load + format the pentest dataset → train for
+  2 passes → save the adapter → a quick test → zip the adapter to download.
+  - New words: fine-tuning (teaching a ready model new behaviour from examples),
+    GPU (the chip that does AI maths), LoRA adapter (the small learned file we keep),
+    QLoRA (same idea but the big model is shrunk to 4-bit to fit a small GPU),
+    epoch (one full pass through all the training examples), loss (a number that
+    should go down as it learns).
+  - To run it: Kaggle account → verify phone (unlocks GPU+Internet) → import the
+    notebook → set Accelerator=GPU and Internet=On → Run all → download the adapter.
+
 ## Next steps
+- Run `model/train_sft.ipynb` on Kaggle and download the trained adapter.
+- Plug the adapter into the agent to replace the placeholder "brain".
 - Make the analyzer smarter (notice stolen data even without an error; add
   boolean-based and time-based detection).
-- The big one: fine-tune the AI model on Kaggle, then swap it in for the
-  placeholder "brain".
 - Keep pushing to GitHub as the project grows
   (`git add -A && git commit -m "..." && git push`).

@@ -229,7 +229,8 @@ Information Security Project/
 ├── maaz1.md, maaz2.md, …   ← per-day work diary (one file per working day)
 ├── docs/
 │   ├── phase1_dataset_report.md  ← local analysis of the training data
-│   └── vm_setup_guide.md         ← beginner guide to set up the Kali VM
+│   ├── vm_setup_guide.md         ← beginner guide to set up the Kali VM
+│   └── kaggle_training_guide.md  ← beginner guide to run the fine-tuning
 ├── .venv/                  ← private Python environment for this project
 ├── agent/
 │   ├── config.py           ← [BUILT] settings + localhost-only allowlist
@@ -238,9 +239,9 @@ Information Security Project/
 │   │                          (brain is a placeholder; the AI model plugs in later)
 │   └── crawler.py          ← (future) auto-discover inputs to test
 ├── model/
-│   ├── train_sft.ipynb     ← Phase 1: SFT fine-tune on Kaggle/Colab
-│   ├── train_rl.ipynb      ← Phase 2 (stretch): RLVR fine-tune on Kaggle/Colab
-│   └── adapter_weights/    ← trained LoRA adapter (downloaded, used locally)
+│   ├── train_sft.ipynb     ← [BUILT] Phase 1: SFT fine-tune notebook (run on Kaggle)
+│   ├── train_rl.ipynb      ← (future) Phase 2 (stretch): RLVR fine-tune
+│   └── adapter_weights/    ← (future) trained LoRA adapter (downloaded, used locally)
 ├── targets/
 │   └── vuln_app/           ← my deliberately-vulnerable Flask app
 ├── reports/                ← generated reports
@@ -334,7 +335,8 @@ Information Security Project/
 - [x] Harness skeleton built (`agent/` — loop + analyzer + report; placeholder brain, runs vs. the site)
 - [ ] Crawler (auto-discover inputs)
 - [ ] Smarter analyzer (unexpected-data, boolean-based, time-based)
-- [ ] Phase 1 SFT fine-tune, then swap the AI model in for the placeholder brain
+- [~] Phase 1 SFT fine-tune — notebook prepared (`model/train_sft.ipynb`), ready to run on Kaggle
+- [ ] Download the trained adapter and swap the AI model in for the placeholder brain
 - [ ] Set up the Kali VM (blocked on enabling SVM Mode in BIOS)
 - [ ] (Stretch) Phase 2 RLVR fine-tune
 - [ ] Final report + write-up
