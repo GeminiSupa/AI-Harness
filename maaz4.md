@@ -29,7 +29,31 @@
   - Started it. A Kali window opened. Login is **kali / kali**.
   - Tip I learned: press **right Ctrl** to free the mouse from the VM window.
 
+- **Logged into Kali** (kali/kali). Claude can also run commands *inside* Kali from
+  the Windows side (a VirtualBox feature called guest control), so I won't have to
+  type everything myself.
+- **Put the project on GitHub.** Turned the folder into a git repository and pushed
+  it to a **private** repo: https://github.com/GeminiSupa/AI-Harness
+  - A `.gitignore` keeps big/regenerable things out (the `.venv` folder, the
+    downloaded dataset, the database file).
+  - Commits use my GitHub username + GitHub's private no-reply email, so my real
+    email is not exposed in the history.
+
+- **Set up and ran the whole project INSIDE Kali.** Claude did this from the Windows
+  side using VirtualBox guest control:
+  - Copied `agent/` and `targets/` into `/home/kali/AI-Harness/` in the VM.
+  - Made a Python virtual environment inside Kali, installed Flask + requests,
+    and built the database (Kali has Python 3.14).
+  - Started the practice website inside Kali (got HTTP 200 on 127.0.0.1:5000).
+  - Ran the agent inside Kali against it — it confirmed the injection and stole
+    the flag `CTF{sql_injection_confirmed}`, same as on Windows but now fully
+    sandboxed. Then stopped the website cleanly.
+  - So the complete loop (target + agent) now runs inside the isolated VM. 🎉
+
 ## Next steps
-- Log into Kali (kali/kali).
-- Update Kali (`sudo apt update && sudo apt -y upgrade`).
-- Copy the practice website + the agent into the VM and run everything inside it.
+- Make the analyzer smarter (notice stolen data even without an error; add
+  boolean-based and time-based detection).
+- The big one: fine-tune the AI model on Kaggle, then swap it in for the
+  placeholder "brain".
+- Keep pushing to GitHub as the project grows
+  (`git add -A && git commit -m "..." && git push`).
