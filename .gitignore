@@ -12,3 +12,14 @@ data/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+# Trained model adapter (too big for GitHub; kept locally only)
+model/adapter_weights/
+*.safetensors
+lora_adapter.zip
+
+# Secrets — NEVER commit these
+.kaggle/
+kaggle.json
+*.pem
+.env

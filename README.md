@@ -332,13 +332,13 @@ Information Security Project/
 - [x] Base model chosen (Foundation-Sec-8B-Instruct, Gemma fallback)
 - [x] Training data downloaded + analyzed (see `docs/phase1_dataset_report.md`)
 - [x] Vulnerable test app built (`targets/vuln_app/` — Flask shop with SQLi in search + login)
-- [x] Harness skeleton built (`agent/` — loop + analyzer + report; placeholder brain, runs vs. the site)
+- [x] Harness completed (`agent/` — script + AI-model brains, safe command runner, analyzer, report)
+- [x] Phase 1 SFT fine-tune done — adapter trained (loss ~1.82 → ~0.60), saved in `model/adapter_weights/`
+- [x] Kali VM set up and project run inside it
+- [ ] Serve the trained model (e.g. export to GGUF, run with Ollama) so it can drive the agent
 - [ ] Crawler (auto-discover inputs)
 - [ ] Smarter analyzer (unexpected-data, boolean-based, time-based)
-- [~] Phase 1 SFT fine-tune — notebook prepared (`model/train_sft.ipynb`), ready to run on Kaggle
-- [ ] Download the trained adapter and swap the AI model in for the placeholder brain
-- [ ] Set up the Kali VM (blocked on enabling SVM Mode in BIOS)
 - [ ] (Stretch) Phase 2 RLVR fine-tune
 - [ ] Final report + write-up
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-12_
