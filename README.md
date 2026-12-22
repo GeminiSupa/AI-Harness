@@ -1,5 +1,160 @@
 # Local SQLi Vulnerability Assessment Agent
 
+> # 🚀 START HERE — complete guide to install and run this project
+>
+> **If you just cloned this and want to run it, read this whole section top to bottom.**
+> It has every step, including how to move the AI model between computers. No prior
+> knowledge is assumed. (Tip: in VS Code press **Ctrl+Shift+V** to read this nicely.)
+>
+> ## Two ways to run it
+> - **Script mode** — a fixed list of known-good attacks. **Works immediately after
+>   cloning**, no AI model needed. Use this first to prove everything works.
+> - **Model mode** — the fine-tuned AI chooses each attack. Needs the AI model, which
+>   is **not** in GitHub (it is about 8.5 GB). See Step 7.
+>
+> ## Step 0 — What the folders are (so you know what you are looking at)
+> ```
+> AI-Harness/
+> ├─ README.md              this file (start here)
+> ├─ requirements.txt       the Python packages to install
+> ├─ agent/                 THE AGENT (the tool that does the attacking)
+> │  ├─ agent_loop.py       the main program: the attack loop + report writer
+> │  ├─ config.py           SETTINGS you change (script vs model mode, target, limits)
+> │  ├─ model_brain.py      talks to the AI model
+> │  ├─ executor.py         runs the AI's commands SAFELY (localhost only, no shell)
+> │  └─ analyzer.py         decides if an attack worked (error leaked / flag stolen)
+> ├─ targets/vuln_app/      THE PRACTICE WEBSITE (the thing being attacked)
+> │  ├─ app.py              the fake vulnerable shop "ShopSmart"
+> │  └─ init_db.py          builds its database (run once)
+> ├─ model/                 AI training + the recipe to rebuild the model
+> │  ├─ train_sft.ipynb     the Kaggle notebook that trained the AI (optional)
+> │  ├─ generate_sqli_data.py  makes training examples (optional)
+> │  └─ Modelfile.sqli-agent-v3  recipe to rebuild the model on a new PC (Step 7)
+> ├─ reports/               the agent writes its report here (agent_report.md)
+> ├─ docs/                  extra guides (Kaggle training, VM setup, dataset report)
+> ├─ tools/remote-access/   OPTIONAL: reach the model from another location
+> ├─ maaz1.md … maaz8.md    my day-by-day work diary
+> └─ VIVA_PREP_COMPLETE.docx, PROJECT_MASTER_REFERENCE.md, …   study/reference docs
+> ```
+> Not in GitHub (you recreate each — see Step 9): `.venv/`, `database.db`, `data/`,
+> and the AI model.
+>
+> ## Step 1 — Install the prerequisites (once per PC)
+> - **Git** — https://git-scm.com  (downloads the code)
+> - **Python 3.11 or newer** — https://www.python.org  (on Windows, TICK "Add Python to PATH" during install)
+> - **Ollama** — https://ollama.com  (only for model mode; runs the AI model)
+>
+> ## Step 2 — Download (clone) the project
+> ```
+> git clone https://github.com/GeminiSupa/AI-Harness.git
+> cd AI-Harness
+> ```
+>
+> ## Step 3 — Make a virtual environment and install the packages
+> A **virtual environment** is a private folder holding this project's Python packages.
+>
+> **Windows (PowerShell):**
+> ```
+> python -m venv .venv
+> .venv\Scripts\Activate.ps1
+> pip install -r requirements.txt
+> ```
+> (If PowerShell blocks activation, run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then try again.)
+>
+> **Linux / macOS:**
+> ```
+> python3 -m venv .venv
+> source .venv/bin/activate
+> pip install -r requirements.txt
+> ```
+>
+> ## Step 4 — Build the practice database
+> ```
+> python targets/vuln_app/init_db.py
+> ```
+>
+> ## Step 5 — Start the practice website (keep this terminal open)
+> ```
+> python targets/vuln_app/app.py
+> ```
+> Then open **http://127.0.0.1:5000** in a browser to see the "ShopSmart" shop.
+>
+> ## Step 6 — Run the agent in SCRIPT mode (works right now)
+> Open `agent/config.py` and make sure it says `BRAIN = "script"`. Then, in a **second**
+> terminal (with the virtual environment activated):
+> ```
+> python agent/agent_loop.py
+> ```
+> Windows tip: if you see a text/encoding error, first run `set PYTHONUTF8=1`, then the
+> command again. It should confirm the injection and steal the flag
+> `CTF{sql_injection_confirmed}`, and write `reports/agent_report.md`. That is success.
+>
+> ## Step 7 — Run in MODEL mode (the AI brain), including MOVING the model
+> The AI model is ~8.5 GB, too big for GitHub. Move it with Google Drive (or a USB drive).
+>
+> **7a. On the PC that already has the model — export the model file.**
+> Find where the model file is:
+> ```
+> ollama show sqli-agent-v3 --modelfile
+> ```
+> Look at the `FROM` line; it points to a file. On the original PC it is:
+> ```
+> D:\OllamaModels\blobs\sha256-c0ed756ee781e3260511c031f5ee58bdd3b168d0683075bbcb30a5a6b3d7d91b
+> ```
+> Copy that file and rename the copy to `sqli-agent-v3.gguf` (PowerShell):
+> ```
+> Copy-Item "D:\OllamaModels\blobs\sha256-c0ed756ee781e3260511c031f5ee58bdd3b168d0683075bbcb30a5a6b3d7d91b" "$HOME\Desktop\sqli-agent-v3.gguf"
+> ```
+> Then **upload `sqli-agent-v3.gguf` to your Google Drive**.
+>
+> **7b. On the new PC — download and rebuild the model.**
+> 1. Download `sqli-agent-v3.gguf` from Google Drive. (If Drive says it cannot scan a
+>    large file, click **Download anyway**.)
+> 2. Put the downloaded `sqli-agent-v3.gguf` inside the project's `model/` folder, next
+>    to `Modelfile.sqli-agent-v3`.
+> 3. Make sure Ollama is installed and running, then:
+> ```
+> cd model
+> ollama create sqli-agent-v3 -f Modelfile.sqli-agent-v3
+> cd ..
+> ```
+> 4. Confirm: `ollama list` should now show `sqli-agent-v3`.
+>
+> **7c. Run the agent with the AI.**
+> In `agent/config.py` set:
+> ```
+> BRAIN = "model"
+> MODEL_NAME = "sqli-agent-v3"
+> ```
+> Then start the website (Step 5) and run the agent (Step 6). Honest note: model mode is
+> inconsistent run-to-run (it is a small local model); script mode is the reliable demo.
+>
+> ## Step 8 — Troubleshooting
+> - **"python is not recognized"** → Python is not on PATH; reinstall it and tick "Add
+>   Python to PATH", or type `py` instead of `python`.
+> - **PowerShell blocks activation** → run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+> - **"Address already in use" / port 5000 busy** → something else uses port 5000; close
+>   it, or change the port in `targets/vuln_app/app.py` AND `TARGET_URL` in `agent/config.py`.
+> - **Garbled / encoding error on Windows** → run `set PYTHONUTF8=1` before the python command.
+> - **Model mode: "could not reach the model"** → Ollama is not running, or the name in
+>   `config.py` does not match `ollama list`.
+>
+> ## Step 9 — What is NOT in GitHub (and how to get it back)
+> | Thing | Why left out | How to recreate |
+> |---|---|---|
+> | `.venv/` | big, machine-specific | Step 3 |
+> | `targets/vuln_app/database.db` | generated | Step 4 |
+> | `data/` (training data) | large; only needed to re-train | re-download from Hugging Face (see `docs/`) |
+> | the AI model (`sqli-agent-v3`, ~8.5 GB) | far too big for GitHub | Step 7 (Google Drive / USB) |
+> | `kaggle.json`, `password.txt`, `cloudflared.exe` | secrets / big binary | only for training or the optional remote-access tool |
+>
+> ---
+>
+> _The rest of this README is the project's design document (why it was built this way).
+> You do not need it to run the project._
+>
+> ---
+
 A fully local, black-box AI **agent** that autonomously assesses **locally-hosted,
 self-built vulnerable web applications** for SQL-injection (SQLi) weaknesses and
 produces a vulnerability report. Built as a semester project for an Information

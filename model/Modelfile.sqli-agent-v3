@@ -1,0 +1,30 @@
+# Portable recipe to rebuild the "sqli-agent-v3" model in Ollama on any PC.
+#
+# HOW TO USE (on the new PC):
+#   1. Put the model file "sqli-agent-v3.gguf" in THIS folder (the model/ folder),
+#      next to this file. (You get the .gguf from Google Drive / USB — see README.)
+#   2. Open a terminal in this folder and run:
+#        ollama create sqli-agent-v3 -f Modelfile.sqli-agent-v3
+#   3. Check it worked:  ollama list   (you should see sqli-agent-v3)
+#
+# The TEMPLATE below is the Llama-3.1 chat format. It is the fix that stops the
+# model producing garbled text, so do NOT change it.
+
+FROM ./sqli-agent-v3.gguf
+
+TEMPLATE """{{- if .System }}<|start_header_id|>system<|end_header_id|>
+
+{{ .System }}<|eot_id|>{{- end }}{{- range .Messages }}<|start_header_id|>{{ .Role }}<|end_header_id|>
+
+{{ .Content }}<|eot_id|>{{- end }}<|start_header_id|>assistant<|end_header_id|>
+
+"""
+
+PARAMETER temperature 0.2
+PARAMETER top_p 0.9
+PARAMETER num_ctx 4096
+PARAMETER repeat_last_n 64
+PARAMETER repeat_penalty 1.1
+PARAMETER stop <|eot_id|>
+PARAMETER stop <|start_header_id|>
+PARAMETER stop Observation:
