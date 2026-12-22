@@ -12,11 +12,40 @@
 > - **Model mode** — the fine-tuned AI chooses each attack. Needs the AI model, which
 >   is **not** in GitHub (it is about 8.5 GB). See Step 7.
 >
+> ## 🖱️ Easiest way — one click, with a web dashboard (Windows)
+> After you have done **Step 1** (install Python; install Ollama only if you want model
+> mode), just **double-click `run_demo.bat`** in the project folder. It sets up
+> everything for you — makes the virtual environment, installs the packages, builds the
+> database, starts the practice website, starts the dashboard, and opens it in your
+> browser. Then on the dashboard page:
+> 1. Pick a **brain**: *Script* (always works) or *AI model* (needs Ollama + the model).
+> 2. Press **Run assessment** and watch each step appear live.
+> 3. The final report (VULNERABLE / not, plus the stolen flag) shows at the bottom.
+>
+> Two small dots on the page tell you if the website (:5000) and the model server
+> (:11434) are running (green = running, red = not). To stop everything, close the two
+> new windows titled *"Vulnerable Website"* and *"SQLi Agent Dashboard"*.
+>
+> **The batch files (double-click any of them on Windows):**
+> - `run_demo.bat` — the all-in-one above (website + dashboard + browser).
+> - `start_website.bat` — start only the practice website.
+> - `start_dashboard.bat` — start only the dashboard.
+> - `run_agent.bat` — run the agent in a terminal (no dashboard; uses the brain set in `config.py`).
+>
+> If you prefer to understand each step yourself (good for the viva), use the manual
+> Steps 2–7 below instead — they do exactly the same things by hand.
+>
 > ## Step 0 — What the folders are (so you know what you are looking at)
 > ```
 > AI-Harness/
 > ├─ README.md              this file (start here)
 > ├─ requirements.txt       the Python packages to install
+> ├─ run_demo.bat           ONE-CLICK: set up + start website + dashboard (Windows)
+> ├─ start_website.bat      start only the practice website (Windows)
+> ├─ start_dashboard.bat    start only the web dashboard (Windows)
+> ├─ run_agent.bat          run the agent in a terminal (Windows)
+> ├─ dashboard/             THE WEB FRONT-END (a page to run the agent and watch it live)
+> │  └─ app.py              a small Flask app; runs the agent and streams its output
 > ├─ agent/                 THE AGENT (the tool that does the attacking)
 > │  ├─ agent_loop.py       the main program: the attack loop + report writer
 > │  ├─ config.py           SETTINGS you change (script vs model mode, target, limits)

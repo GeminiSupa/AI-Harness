@@ -4,6 +4,8 @@ config.py
 All settings for the SQL-injection assessment agent, in one place.
 """
 
+import os
+
 # --- SAFETY: the ONLY hosts the agent may ever touch -------------------------
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 
@@ -24,8 +26,12 @@ REPORT_PATH = "reports/agent_report.md"
 #  THE BRAIN: who chooses each action?
 #   "script" = a fixed list of demo payloads (no AI needed; always works)
 #   "model"  = the fine-tuned AI model decides each step itself
+#
+# The web dashboard sets the environment variable AGENT_BRAIN to pick the brain
+# for one run without editing this file. If that variable is not set, we use the
+# value written here. (os.environ.get returns the variable, or the default.)
 # =============================================================================
-BRAIN = "model"
+BRAIN = os.environ.get("AGENT_BRAIN", "model")
 
 # --- When BRAIN == "model": where the model is served ------------------------
 # The agent talks to the model over a normal "OpenAI-compatible" chat API.

@@ -258,5 +258,8 @@ def login_panel(username, alert_html):
 
 if __name__ == "__main__":
     # host="127.0.0.1" = ONLY this computer can reach it (safe).
+    # use_reloader=False = run as ONE process. (The reloader would start a second
+    # process that can keep holding port 5000 after you close the window, making
+    # the next run fail with "port already in use".)
     print("Starting ShopSmart on http://127.0.0.1:5000  (press CTRL+C to stop)")
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
