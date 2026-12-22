@@ -93,6 +93,21 @@
   chat template, degeneration), the architecture, the 3 bugs I debugged, and a viva
   Q&A cheat sheet.
 
+### Published the whole project to GitHub (clone-and-run on other PCs)
+- Pushed everything to my private repo `GeminiSupa/AI-Harness` (branch main).
+- Added `requirements.txt` (Flask, requests) and a plain-English `SETUP.md` so I can
+  clone on another PC and run it: install Git/Python, make a venv, `pip install -r
+  requirements.txt`, build the DB, start the site, run the agent.
+- Important: SCRIPT mode runs straight after cloning (no AI needed). MODEL mode needs
+  the AI model, which is NOT in GitHub (about 8.5 GB, too big) — I must copy the model
+  file over and `ollama create sqli-agent-v3 -f Modelfile`, or re-train on Kaggle.
+- Caught a real security bug: `tools/remote-access/.gitignore` used inline comments
+  (e.g. `password.txt   # secret`), which git does NOT support, so my `password.txt`
+  and the 55 MB `cloudflared.exe` were NOT being ignored. Fixed it, and also blocked
+  `password.txt` and `*.exe` in the root `.gitignore`. Confirmed nothing secret was
+  ever committed (the tools/ folder had never been pushed before today).
+
 ### Next steps
-- Study `VIVA_STUDY_GUIDE.md` (Ctrl+Shift+V to read it formatted).
+- Study `VIVA_PREP_COMPLETE.docx` (the single complete viva guide) and
+  `VIVA_STUDY_GUIDE.md` (Ctrl+Shift+V to read .md files formatted).
 - Optional: write up the result for the lead POC.
