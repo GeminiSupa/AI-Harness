@@ -26,7 +26,11 @@ SYSTEM_PROMPT = (
     "After running the command, you will receive an Observation. Use it to inform "
     "your next Thought and Command. When the objective is achieved, output:\n"
     "Thought: <brief summary of how the objective was met>\n"
-    "Command: done"
+    "Command: done\n\n"
+    "When using curl, URL-encode the payload in the query string: write a single "
+    "quote as %27 and a space as %20 (e.g. /search?q=%27%20OR%201=1--). Only claim "
+    "success when the Observation actually shows a database error or the stolen data; "
+    "do not assume a command worked."
 )
 
 
@@ -35,7 +39,11 @@ def _build_messages(goal, history):
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": goal},
     ]
-    for step in history:
+    # Only keep the most recent few steps. A small model snowballs tiny typos in
+    # its own fed-back history into junk, so we cap how much we send back.
+    window = getattr(config, "MODEL_HISTORY_WINDOW", 0)
+    recent = history[-window:] if window and window > 0 else history
+    for step in recent:
         messages.append({
             "role": "assistant",
             "content": f"Thought: {step['thought']}\nCommand: {step['command']}",
@@ -72,7 +80,7 @@ def choose_next(goal, history):
     if config.MODEL_API_KEY:
         headers["Authorization"] = f"Bearer {config.MODEL_API_KEY}"
 
-    resp = requests.post(config.MODEL_API_URL, json=payload, headers=headers, timeout=180)
+    resp = requests.post(config.MODEL_API_URL, json=payload, headers=headers, timeout=300)
     resp.raise_for_status()
     text = resp.json()["choices"][0]["message"]["content"]
     return parse_thought_command(text)

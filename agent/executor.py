@@ -29,7 +29,8 @@ def is_safe(command):
     try:
         parts = shlex.split(command)
     except ValueError:
-        return False, "the command could not be parsed"
+        return False, ("the command could not be parsed (likely an unbalanced "
+                       "quote) - rewrite it as one clean command")
     if not parts:
         return False, "the command was empty"
 
@@ -55,6 +56,16 @@ def run_command(command):
             parts, capture_output=True, text=True, timeout=config.COMMAND_TIMEOUT
         )
         output = (proc.stdout or "") + (proc.stderr or "")
+        # If the command failed and printed nothing (e.g. `curl -s` silences its
+        # own error on a malformed URL), give the model a USEFUL observation so it
+        # can fix the command instead of blindly looping on "[no output]".
+        if proc.returncode != 0 and not output.strip():
+            hint = ""
+            if " " in command and ("http://" in command or "https://" in command):
+                hint = (" The URL may contain raw spaces or quotes; URL-encode the "
+                        "payload (space -> %20, single-quote -> %27).")
+            output = (f"[the command failed (exit code {proc.returncode}) and produced "
+                      f"no output.{hint}]")
     except subprocess.TimeoutExpired:
         return f"[the command timed out after {config.COMMAND_TIMEOUT}s]"
     except FileNotFoundError:
@@ -65,4 +76,9 @@ def run_command(command):
     output = output.strip()
     if not output:
         output = "[the command produced no output]"
-    return output[: config.MAX_OBSERVATION_CHARS]
+    # Return the FULL output (capped only by a generous safety limit) so the
+    # analyzer can see signals that appear low in the page -- e.g. the leaked
+    # "Database error" alert or an extracted flag, which sit BELOW the page's
+    # large CSS header. The agent loop trims this separately before feeding it
+    # back to the model, so the model's context stays small either way.
+    return output[: config.MAX_CAPTURE_CHARS]

@@ -1,0 +1,11 @@
+# Do NOT commit these.
+# (Comments must be on their OWN line — git does not support inline comments.)
+
+# cloudflared.exe: a 55 MB re-downloadable program
+cloudflared.exe
+
+# password.txt: your secret password
+password.txt
+
+# log files
+*.log

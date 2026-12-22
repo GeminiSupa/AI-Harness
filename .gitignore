@@ -23,3 +23,7 @@ lora_adapter.zip
 kaggle.json
 *.pem
 .env
+password.txt
+
+# Large re-downloadable binaries (e.g. cloudflared.exe ~55 MB)
+*.exe

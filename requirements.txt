@@ -1,0 +1,9 @@
+# Python packages needed to run this project.
+# Install them into a virtual environment (see SETUP.md):
+#     pip install -r requirements.txt
+#
+# Everything else the project imports (os, re, sqlite3, subprocess, http,
+# urllib, base64, shlex, datetime, time) is part of Python itself.
+
+Flask>=3.0       # runs the deliberately-vulnerable practice website (targets/vuln_app)
+requests>=2.28   # the agent uses this to talk to the model server and over HTTP

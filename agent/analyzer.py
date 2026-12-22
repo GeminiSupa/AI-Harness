@@ -25,6 +25,9 @@ SQL_ERROR_SIGNS = [
     "unrecognized token",
     "unterminated",
     "syntax error",
+    "no such table",       # e.g. a UNION onto a table that does not exist
+    "no such column",      # e.g. a wrong column name in a UNION
+    "database error",      # the app's own label for any leaked DB error
     "mysql",
     "odbc",
     "warning: pg_",

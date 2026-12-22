@@ -90,6 +90,7 @@ def run_model_mode():
         f"{config.SEARCH_PATH} with a parameter named '{config.SEARCH_PARAM}'."
     )
     history, evidence, start, confirmed = [], [], time.time(), False
+    empty_replies, MAX_EMPTY = 0, 3   # retry if the model forgets to give a command
 
     for step in range(config.MAX_STEPS):
         if time.time() - start > config.TIME_LIMIT_SECONDS:
@@ -98,24 +99,48 @@ def run_model_mode():
         try:
             thought, command = model_brain.choose_next(goal, history)
         except Exception as e:  # noqa: BLE001
-            print(f"Stopping: could not reach the model at {config.MODEL_API_URL}\n  ({e})")
-            break
+            # The local model server can throw a transient 500. Retry once after a
+            # short pause before giving up on the whole run.
+            print(f"  (model call failed: {e} -- retrying once in 3s)")
+            time.sleep(3)
+            try:
+                thought, command = model_brain.choose_next(goal, history)
+            except Exception as e2:  # noqa: BLE001
+                print(f"Stopping: could not reach the model at {config.MODEL_API_URL}\n  ({e2})")
+                break
         if not command:
-            print("Stopping: the model did not return a command.")
-            break
+            # Instead of giving up, nudge the model to try again (up to MAX_EMPTY).
+            empty_replies += 1
+            print(f"--- Step {step + 1} ---\nThought: {thought or '(none)'}\n(no command returned)")
+            if empty_replies >= MAX_EMPTY:
+                print("Stopping: the model gave no command after several nudges.")
+                break
+            history.append({
+                "thought": thought or "(none)", "command": "(none)",
+                "observation": ("You did not give a Command. Reply with exactly two "
+                                "lines:\nThought: <reasoning>\nCommand: <one shell command>"),
+                "error": None, "flag": None, "nudge": True,
+            })
+            print("  -> nudging the model to output a valid command.\n")
+            continue
 
+        empty_replies = 0   # a real command arrived; reset the counter
         print(f"--- Step {step + 1} ---\nThought: {thought}\nCommand: {command}")
         if command.strip().lower() == "done":
             print("The model signalled it is done.\n")
             break
 
-        observation = executor.run_command(command)
+        observation = executor.run_command(command)   # full (up to MAX_CAPTURE_CHARS)
         short = observation if len(observation) < 300 else observation[:300] + " ..."
         print(f"Observation: {short}")
 
+        # Scan the FULL response: the leaked DB error / extracted flag often sits
+        # low in the page, below a large CSS header.
         err = analyzer.looks_like_sql_error(observation)
         flag = analyzer.contains_flag(observation)
-        history.append({"thought": thought, "command": command, "observation": observation,
+        # Feed the small model only a trimmed copy, so its context stays coherent.
+        model_obs = observation[: config.MAX_OBSERVATION_CHARS]
+        history.append({"thought": thought, "command": command, "observation": model_obs,
                         "error": err, "flag": flag})
         confirmed = _report_step(err, flag, command, evidence) or confirmed
         print()
@@ -145,12 +170,15 @@ def _report_step(err, flag, what, evidence):
 def write_report(confirmed, evidence, history, start):
     duration = round(time.time() - start, 1)
     now = datetime.date.today().isoformat()
+    # Nudge turns (where we asked the model to retry) are bookkeeping, not real
+    # attack steps, so leave them out of the report.
+    steps = [h for h in history if not h.get("nudge")]
     lines = [
         "# SQL Injection Assessment Report", "",
         f"- **Target:** {config.TARGET_URL}",
         f"- **Brain:** {config.BRAIN}",
         f"- **Date:** {now}",
-        f"- **Steps taken:** {len(history)}",
+        f"- **Steps taken:** {len(steps)}",
         f"- **Time taken:** {duration} seconds",
         f"- **Result:** {'VULNERABLE to SQL injection' if confirmed else 'No SQL injection confirmed'}",
         "", "## Evidence",
@@ -158,7 +186,7 @@ def write_report(confirmed, evidence, history, start):
     lines += evidence if evidence else ["- None found within the step/time limit."]
     lines += ["", "## Every step the agent took", "",
               "| # | command / payload | db error? | secret? |", "|---|---|---|---|"]
-    for i, h in enumerate(history, 1):
+    for i, h in enumerate(steps, 1):
         cmd = str(h.get("command", "")).replace("|", "\\|")
         err = h.get("error") or "-"
         flag = h.get("flag") or "-"
